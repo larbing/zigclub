@@ -1,0 +1,17 @@
+{
+  "name": "zigclub",
+  "private": true,
+  "version": "0.0.0",
+  "description": "zigclub桌面客户端（Wails v3 + Go 桌面应用）",
+  "scripts": {
+    "dev": "go run .",
+    "icon": "pwsh -NoProfile -File scripts/icon.ps1",
+    "build": "npm run icon && go build -o bin/zigclub.exe .",
+    "build:prod": "npm run icon && go build -tags production -trimpath -ldflags \"-s -w -H=windowsgui\" -o bin/zigclub.exe .",
+    "build:debug": "npm run icon && go build -tags debug -gcflags \"all=-N -l\" -o bin/zigclub-debug.exe .",
+    "package": "pwsh -NoProfile -File build.ps1",
+    "start": "bin/zigclub.exe",
+    "vet": "go vet ./...",
+    "clean": "pwsh -NoProfile -Command \"Remove-Item -Recurse -Force bin -ErrorAction SilentlyContinue\""
+  }
+}
