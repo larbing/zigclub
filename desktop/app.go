@@ -86,6 +86,11 @@ func Run() error {
 	tray.OnRightClick(func() {
 		win.OpenContextMenu(&application.ContextMenuData{Id: "tray"})
 	})
+	// 左键单击直接唤回主窗口（不弹菜单），与单实例二次启动同一路径
+	tray.OnClick(func() {
+		win.Show()
+		win.Focus()
+	})
 
 	return app.Run()
 }
