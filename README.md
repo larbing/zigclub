@@ -39,17 +39,17 @@ ZigClub Desktop 把 [ZigClub 棋牌游戏门户](https://igateway.top/zig-club/)
 | 📌 托盘常驻 | 关窗不退出，隐藏到系统托盘；右键菜单支持"显示主窗口 / 在浏览器打开 / 退出" |
 | 🔁 单实例 | 二次启动唤回首实例窗口，杜绝多开 |
 | 🔐 登录态保留 | 固定 WebView2 用户数据目录（`%APPDATA%\zigclub\webview2`），站点登录状态持久保存 |
-| 🖼️ 应用图标 | go-winres 嵌入，exe / 任务栏 / 标题栏全场景多尺寸高清图标 |
+| 🖼️ 应用图标 | winres 资源嵌入，exe / 任务栏 / 标题栏全场景多尺寸高清图标 |
 | 📦 一键打包 | `npm run package` 产出绿色单文件 exe，无需安装器 |
 
 ## 🚀 一键打包
 
 ```powershell
-.\build.ps1          # 或 npm run package
+npm run package       # 或 go run ./tools/build
 # 产出 bin\zigclub.exe
 ```
 
-首次构建自动完成：生成应用图标（`tools/mkicon` 纯 Go，可用 `scripts/icon.png` 自定义）→ 安装 go-winres（如缺失）→ 生成 `.syso` 资源 → Go 编译。
+首次构建自动完成：生成应用图标（`scripts/icon.png` → 多尺寸 ICO）→ 生成 `.syso` 资源（`tc-hib/winres` 纯 Go）→ Go 编译，全部由 `tools/build` 编排，增量构建、无 pwsh 与外部工具依赖。
 
 ## 🛠️ 开发调试
 
@@ -73,8 +73,8 @@ zigclub/
 ├── desktop/app.go        # 窗口 + 托盘 + 单实例 + 关窗隐藏
 ├── desktop/assets/       # 应用图标（mkicon 生成，不入库）
 ├── tools/mkicon/         # 图标生成器（纯 Go：icon.png → 多尺寸高清 ICO）
+├── tools/build/          # 一键构建器（图标 → syso → go build，替代 build.ps1）
 ├── scripts/icon.png      # 图标源图（可替换为自定义方形 ≤256px PNG）
-├── build.ps1             # 一键打包脚本
 └── package.json          # npm 脚本入口
 ```
 
