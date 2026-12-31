@@ -62,23 +62,51 @@ function New-DefaultIconPng {
     return ,$ms.ToArray()
 }
 
-function Write-Ico([byte[]]$png, [string]$outPath) {
-    $size = Get-PngSize $png
+function Write-Ico([byte[]]$srcPng, [string]$outPath) {
+    $size = Get-PngSize $srcPng
     if ($size.W -ne $size.H) { throw "icon.png 必须为正方形，当前 $($size.W)x$($size.H)" }
     if ($size.W -gt 256) { throw "icon.png 尺寸需 ≤256px，当前 $($size.W)x$($size.H)" }
-    $slotW = if ($size.W -ge 256) { 0 } else { $size.W }  # ICO 规范：256 用 0 表示
-    $slotH = if ($size.H -ge 256) { 0 } else { $size.H }
 
+    # 多尺寸帧：Windows 小图标（标题栏 16px/任务栏 32px）取最接近档位，
+    # 避免单 256 帧硬缩模糊；源尺寸以下的档不放大（避免糊）
+    $sizes = @(@(16, 24, 32, 48, 64, 128, 256) | Where-Object { $_ -le $size.W })
+    if (-not $sizes) { $sizes = @($size.W) }
+
+    $srcImg = [System.Drawing.Image]::FromStream((New-Object IO.MemoryStream (,$srcPng)))
+    $frames = @()
+    foreach ($s in $sizes) {
+        $bmp = New-Object System.Drawing.Bitmap $s, $s
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.InterpolationMode = 'HighQualityBicubic'
+        $g.SmoothingMode = 'HighQuality'
+        $g.PixelOffsetMode = 'HighQuality'
+        $g.DrawImage($srcImg, 0, 0, $s, $s)
+        $g.Dispose()
+        $ms = New-Object IO.MemoryStream
+        $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+        $bmp.Dispose()
+        $frames += ,$ms.ToArray()
+    }
+    $srcImg.Dispose()
+
+    # ICO 容器：ICONDIR + N×ICONDIRENTRY + 各帧（PNG 嵌入，256 槽位写 0）
     $ms = New-Object IO.MemoryStream
     $bw = New-Object IO.BinaryWriter($ms)
-    $bw.Write([uint16]0); $bw.Write([uint16]1); $bw.Write([uint16]1)   # ICONDIR
-    $bw.Write([byte]$slotW); $bw.Write([byte]$slotH)                   # ICONDIRENTRY
-    $bw.Write([byte]0); $bw.Write([byte]0)
-    $bw.Write([uint16]1); $bw.Write([uint16]32)
-    $bw.Write([uint32]$png.Length); $bw.Write([uint32]22)
-    $bw.Write($png); $bw.Flush()
+    $bw.Write([uint16]0); $bw.Write([uint16]1); $bw.Write([uint16]$frames.Count)
+    $offset = 6 + 16 * $frames.Count
+    for ($i = 0; $i -lt $frames.Count; $i++) {
+        $slot = if ($sizes[$i] -ge 256) { 0 } else { $sizes[$i] }
+        $bw.Write([byte]$slot); $bw.Write([byte]$slot)     # width/height
+        $bw.Write([byte]0); $bw.Write([byte]0)             # 调色板色数 / reserved
+        $bw.Write([uint16]1); $bw.Write([uint16]32)        # planes / bpp
+        $bw.Write([uint32]$frames[$i].Length); $bw.Write([uint32]$offset)
+        $offset += $frames[$i].Length
+    }
+    foreach ($f in $frames) { $bw.Write($f) }
+    $bw.Flush()
     [IO.File]::WriteAllBytes($outPath, $ms.ToArray())
     $bw.Dispose()
+    Write-Host "   帧尺寸: $($sizes -join '/')"
 }
 
 if (Test-Path $pngPath) {

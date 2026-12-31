@@ -4,3 +4,6 @@ bin/
 
 # Go 测试产物
 *.test
+
+# 应用图标（icon.ps1 生成，不入库）
+desktop/assets/
