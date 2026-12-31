@@ -49,7 +49,7 @@ ZigClub Desktop 把 [ZigClub 棋牌游戏门户](https://igateway.top/zig-club/)
 # 产出 bin\zigclub.exe
 ```
 
-首次构建自动完成：生成应用图标（`scripts/icon.ps1`，可用 `scripts/icon.png` 自定义）→ 安装 go-winres（如缺失）→ 生成 `.syso` 资源 → Go 编译。
+首次构建自动完成：生成应用图标（`tools/mkicon` 纯 Go，可用 `scripts/icon.png` 自定义）→ 安装 go-winres（如缺失）→ 生成 `.syso` 资源 → Go 编译。
 
 ## 🛠️ 开发调试
 
@@ -71,8 +71,9 @@ go build -trimpath -ldflags '-s -w -H=windowsgui' -o bin\zigclub-debug.exe .
 zigclub/
 ├── main.go               # 入口
 ├── desktop/app.go        # 窗口 + 托盘 + 单实例 + 关窗隐藏
-├── desktop/assets/       # 应用图标（icon.ps1 生成，不入库）
-├── scripts/icon.ps1      # 图标生成（icon.png 优先，缺省内置默认图形）
+├── desktop/assets/       # 应用图标（mkicon 生成，不入库）
+├── tools/mkicon/         # 图标生成器（纯 Go：icon.png → 多尺寸高清 ICO）
+├── scripts/icon.png      # 图标源图（可替换为自定义方形 ≤256px PNG）
 ├── build.ps1             # 一键打包脚本
 └── package.json          # npm 脚本入口
 ```

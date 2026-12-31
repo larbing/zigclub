@@ -7,10 +7,11 @@ param()
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-# 1. 图标：icon.ico 缺失时由 scripts/icon.png（或内置默认图形）生成（go:embed assets/icon.ico 编译期必需）
+# 1. 图标：icon.ico 缺失时由 tools/mkicon（纯 Go）生成：scripts/icon.png 优先，
+# 缺省绘制兜底图形；go:embed assets/icon.ico 编译期必需
 if (-not (Test-Path 'desktop\assets\icon.ico')) {
     Write-Host '>> 生成应用图标...'
-    & pwsh -NoProfile -File scripts\icon.ps1
+    go run ./tools/mkicon
 }
 
 # 2. go-winres 生成 .syso：图标需同时写入资源 ID 1（exe/任务栏图标）与 ID 3
