@@ -1,25 +1,47 @@
-# zigclub — zigclub桌面客户端桌面客户端
+<div align="center">
 
-基于 **Wails v3** 的纯远程壳桌面应用（由 [heph](https://github.com/) 生成）：主窗口直接加载 [https://igateway.top/zig-club/](https://igateway.top/zig-club/)，无嵌入前端、无本地业务逻辑。
+# ZigClub 桌面客户端
 
-## 功能特性
+**网站转桌面应用 · Windows 原生壳 · WebView2 驱动 · 免安装绿色版**
 
-- 主窗口加载远程站点（WebView2），默认 1440x900，最小 800x600
-- 关窗不退出：隐藏到系统托盘常驻，托盘右键菜单支持"显示主窗口 / 在浏览器打开 / 退出"
-- 单实例：二次启动唤回首实例窗口
-- 固定 WebView2 用户数据目录（`%APPDATA%\zigclub\webview2`），保留站点登录态
-- go-winres 嵌入应用图标（exe / 任务栏 / 标题栏）
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4?logo=windows&logoColor=white)](#%E2%9D%93%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98)
+[![Wails v3](https://img.shields.io/badge/Wails-v3-BB4C51?logo=wails&logoColor=white)](https://v3alpha.wails.io/)
+[![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![WebView2](https://img.shields.io/badge/WebView2-Evergreen-5C2D91?logo=microsoftedge&logoColor=white)](https://developer.microsoft.com/microsoft-edge/webview2/)
 
-## 一键打包
+[在线体验 ZigClub](https://igateway.top/zig-club/) · [一键打包](#-一键打包) · [常见问题](#-常见问题)
+
+</div>
+
+---
+
+## 这是什么
+
+ZigClub Desktop 把 [ZigClub 社区站点](https://igateway.top/zig-club/) 变成一个真正的 **Windows 桌面应用**：从任务栏 / 开始菜单直接打开，关窗后驻留系统托盘，二次启动自动唤回窗口——像本地软件一样使用网站，而不是多开一个浏览器标签页。
+
+基于 **Wails v3** 纯远程壳架构（由 [heph](https://github.com/larbing/heph) 脚手架生成）：主窗口直接加载站点，无嵌入前端、无本地业务逻辑，安装包仅 ~10 MB。
+
+## ✨ 功能特性
+
+| 特性 | 说明 |
+|------|------|
+| 🪟 原生窗口 | WebView2 渲染远程站点，默认 1440×900，最小 800×600 |
+| 📌 托盘常驻 | 关窗不退出，隐藏到系统托盘；右键菜单支持"显示主窗口 / 在浏览器打开 / 退出" |
+| 🔁 单实例 | 二次启动唤回首实例窗口，杜绝多开 |
+| 🔐 登录态保留 | 固定 WebView2 用户数据目录（`%APPDATA%\zigclub\webview2`），站点登录状态持久保存 |
+| 🖼️ 应用图标 | go-winres 嵌入，exe / 任务栏 / 标题栏全场景多尺寸高清图标 |
+| 📦 一键打包 | `npm run package` 产出绿色单文件 exe，无需安装器 |
+
+## 🚀 一键打包
 
 ```powershell
 .\build.ps1          # 或 npm run package
 # 产出 bin\zigclub.exe
 ```
 
-首次构建自动：生成图标（`scripts/icon.ps1`，可用 `scripts/icon.png` 自定义）→ 安装 go-winres（如缺失）→ 生成 `.syso` 资源 → Go 编译。
+首次构建自动完成：生成应用图标（`scripts/icon.ps1`，可用 `scripts/icon.png` 自定义）→ 安装 go-winres（如缺失）→ 生成 `.syso` 资源 → Go 编译。
 
-## 开发调试
+## 🛠️ 开发调试
 
 ```powershell
 npm run dev          # go run .（无窗口参数，可见控制台输出）
@@ -33,7 +55,7 @@ npm run start        # 启动已构建的 exe
 go build -trimpath -ldflags '-s -w -H=windowsgui' -o bin\zigclub-debug.exe .
 ```
 
-## 目录结构
+## 📁 目录结构
 
 ```
 zigclub/
@@ -45,13 +67,30 @@ zigclub/
 └── package.json          # npm 脚本入口
 ```
 
-## 发布
+## 🏷️ 发布
 
-GitHub Actions 自动编译：push main 触发构建验证（artifact 14 天），打 `v*` tag 自动创建 Release 附带 exe：
+GitHub Actions 自动编译：push main 触发构建验证（artifact 保留 14 天），打 `v*` tag 自动创建 Release 附带 exe：
 
 ```powershell
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-仅支持 Windows（WebView2 运行时，Win11 自带）。
+## ❓ 常见问题
+
+**和直接用浏览器打开有什么区别？**
+独立窗口 + 独立进程，任务栏直达；关窗驻留托盘不丢会话；单实例防止重复打开；不与浏览器标签页、扩展、缓存互相干扰。
+
+**支持哪些系统？**
+仅 Windows。依赖 WebView2 运行时（Win11 自带，Win10 若缺失会自动引导安装）。
+
+**数据（登录态）存在哪里？**
+`%APPDATA%\zigclub\webview2`——删除该目录即完全重置应用数据。
+
+---
+
+<div align="center">
+
+由 [heph](https://github.com/larbing/heph) 生成 · 网站链接 → 桌面应用，一条命令
+
+</div>
